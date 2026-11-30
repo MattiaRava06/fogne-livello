@@ -1,0 +1,354 @@
+import { morte } from "./morte.js";
+
+export const Y_TERRENO = 592;
+const TERRA = "0xB96E54";
+const ROSSO = "0xFF0000";
+const GIALLO = "0xFFFF00";
+const BLU = "0x0000FF";
+
+const VEL_PIATTAFORMA = [120, 90];
+const VEL_PIATTAFORMAX = [150, 100];
+const ESCURSIONE = 130;
+const ESCURSIONEX = 200;
+
+const L_MORTE = 80;
+const A_MORTE = 137;
+
+const L_PIUMA = 30;
+
+const L_LIVELLO = 5000;
+
+const A_LIVELLO = 500;
+
+const ALTEZZA = 720;
+const LARGHEZZA = 1280;
+const L_CANTIERE = 1500;
+const A_CANTIERE = 2250;
+
+const A_MURO = 2570;
+const L_MURO = 60;
+
+const A_MULETTO = 180;
+const L_MULETTO = 300;
+const MULETTO_SOPRA = 119;
+
+const A_PIATTAFORMA = 50;
+const L_PIATTAFORMA = 280;
+
+const A_PIANO = 50;
+const L_PIANO = 1500;
+
+const A_CASSA = 80;
+const L_CASSA = 80;
+
+
+const A_CASSAFISSA = 240;
+const L_CASSAFISSA = 80;
+
+const A_TERRENO = 600;
+
+const SPAZIO_SOTTO = 500;
+
+const ANTICIPO_CAMERA = 100;
+
+const TEMPO_CADUTA = 1000;
+const TEMPO_RICOMPARSA = 5000;
+const TOLLERANZA_CONTATTO = 15;
+
+
+export let terreno;
+export let cassa;
+export let cantiere;
+export let murosx;
+export let murodx;
+export let piattaforma;
+export let muletto;
+export let piano;
+export let cassafissa;
+export let piattaformamobile;
+export let y_partenza;
+export let x_partenza;
+export let piattaformamobilex;
+export let mulettoalto;
+export let piattaformacadente;
+export let piuma
+
+
+export let caduta_attivata;
+export let tempo_attivazione;
+export let caduta_iniziata;
+
+export let posizione_inizialex;
+export let posizione_inizialey;
+export let tempo_ricomparsa;
+
+export let img_cassa;
+export let img_piattaforma;
+export let img_cassafissa;
+export let img_ruspa;
+export let img_ruspaalto;
+export let img_pedanamobile;
+export let img_piattaformacadente;
+export let img_cantiere;
+
+export let ss_morte;
+
+
+export function crea_layer(s, img) {
+    let layer = PP.assets.tilesprite.add(s, img, 0,0, LARGHEZZA, ALTEZZA, 0, 0);
+    layer.tile_geometry.scroll_factor_x = 0;
+    layer.tile_geometry.scroll_factor_y = 0;
+    return layer;
+}
+
+export function crea_piuma(s, x_piuma, y_piuma) {
+    piuma = [];
+    for (let i = 0; i < x_piuma.length; i++) {
+        let u = PP.shapes.rectangle_add(s, x_piuma[i], y_piuma[i], L_PIUMA, L_PIUMA, ROSSO, 1);
+        piuma.push(u);
+    }
+    for (let i = 0; i < piuma.length; i++) {
+        PP.physics.add(s, piuma[i], PP.physics.type.STATIC);
+        PP.physics.add_collider(s, morte, piuma[i]);
+    }
+
+}
+
+export function crea_terreno(s, x_terreno, y_terreni, l_terreno, alzate) {
+  terreno = [];
+  for (let i = 0; i < x_terreno.length; i++) {
+    let t = PP.shapes.rectangle_add(s, x_terreno[i], y_terreni[i], l_terreno[i], A_TERRENO, TERRA, 1);
+    PP.physics.add(s, t, PP.physics.type.STATIC);
+    terreno.push(t);
+  }
+}
+
+export function crea_collisione_terreno(s) {
+        for (let i = 0; i < terreno.length; i++) {
+        PP.physics.add_collider(s, terreno[i], morte);
+    }
+}
+
+export function crea_muletto(s) {
+    muletto = PP.assets.image.add(s, img_ruspa, 2218, Y_TERRENO - A_MULETTO / 2, 0.5, 0.5);
+    PP.physics.add(s, muletto, PP.physics.type.STATIC);
+    PP.physics.add_collider(s, morte, muletto);
+}
+
+export function crea_mulettoalto(s) {
+    mulettoalto = PP.assets.image.add(s, img_ruspaalto, 2220, Y_TERRENO - A_MULETTO / 2 - MULETTO_SOPRA, 0.5, 0.5);
+    PP.physics.add(s, mulettoalto, PP.physics.type.STATIC);
+    PP.physics.add_collider(s, murodx, mulettoalto);
+}
+
+export function crea_cantiere(s) {
+    cantiere = PP.assets.image.add(s, img_cantiere, L_CANTIERE, A_CANTIERE, 0.5, 0.5);
+}
+
+
+export function muro_sx(s) {
+    murosx = PP. shapes.rectangle_add(s, L_CANTIERE * 0.6, Y_TERRENO - A_CANTIERE / 1.5, L_MURO, A_MURO, ROSSO, 1);
+    PP.physics.add(s, murosx, PP.physics.type.STATIC);
+    PP.physics.add_collider(s, morte, murosx);
+}
+
+export function muro_dx(s) {
+    murodx = PP. shapes.rectangle_add(s, L_CANTIERE * 1.6, Y_TERRENO - A_CANTIERE / 1.5, L_MURO, A_MURO + 430, ROSSO, 1);
+    PP.physics.add(s, murodx, PP.physics.type.STATIC);
+    PP.physics.add_collider(s, morte, murodx);
+}
+
+export function crea_piattaforma(s, x_piattaforma, y_piattaforma) {
+    piattaforma = [];
+    for (let i = 0; i < x_piattaforma.length; i++) {
+        let p = PP.assets.image.add(s, img_piattaforma, x_piattaforma[i], y_piattaforma[i], 0.5, 0.5);
+        piattaforma.push(p);
+    }
+    for (let i = 0; i < piattaforma.length; i++) {
+        PP.physics.add(s, piattaforma[i], PP.physics.type.STATIC);
+        PP.physics.add_collider(s, morte, piattaforma[i]);
+    }
+}
+
+export function crea_piattaformamobile (s, x_piattaformamobile, y_piattaformamobile) {
+      piattaformamobile = [];
+  y_partenza = y_piattaformamobile;
+  for (let i = 0; i < y_piattaformamobile.length; i++) {
+    let b = PP.assets.image.add (s, img_pedanamobile,
+      x_piattaformamobile[i], y_piattaformamobile[i], 0.5, 0.5);
+    PP.physics.add(s, b, PP.physics.type.DYNAMIC);
+    PP.physics.set_allow_gravity(b, false);
+    PP.physics.set_immovable(b, true);
+    PP.physics.set_velocity_y(b, VEL_PIATTAFORMA[i]);
+    PP.physics.add_collider(s, morte, b);
+    piattaformamobile.push(b);
+  }
+}
+
+ export function crea_piattaformamobilex (s, x_piattaformamobilex, y_piattaformamobilex) {
+    piattaformamobilex=[];
+  
+    x_partenza = x_piattaformamobilex;
+  for (let i = 0; i < x_piattaformamobilex.length; i++) {
+    let m = PP.assets.image.add (s, img_pedanamobile, 
+      x_piattaformamobilex[i], y_piattaformamobilex[i], 0.5, 0.5);
+    PP.physics.add(s, m, PP.physics.type.DYNAMIC);
+    PP.physics.set_allow_gravity(m, false);
+    PP.physics.set_immovable(m, true);
+    PP.physics.set_velocity_x(m, VEL_PIATTAFORMAX[i]);
+    PP.physics.add_collider(s, morte, m);
+    piattaformamobilex.push(m);
+  }
+ }
+
+ export function muovi_piattaformax() {
+      for (let i = 0; i < piattaformamobilex.length; i++) {
+    let m = piattaformamobilex[i];
+    if (m.geometry.x > x_partenza[i] + ESCURSIONEX) {
+      PP.physics.set_velocity_x(m, -VEL_PIATTAFORMAX[i]);
+    }
+    if (m.geometry.x < x_partenza[i] - ESCURSIONEX) {
+      PP.physics.set_velocity_x(m, VEL_PIATTAFORMAX[i]);
+    }
+  }
+}
+
+export function muovi_piattaforma() {
+      for (let i = 0; i < piattaformamobile.length; i++) {
+    let b = piattaformamobile[i];
+    if (b.geometry.y > y_partenza[i] + ESCURSIONE) {
+      PP.physics.set_velocity_y(b, -VEL_PIATTAFORMA[i]);
+    }
+    if (b.geometry.y < y_partenza[i] - ESCURSIONE) {
+      PP.physics.set_velocity_y(b, VEL_PIATTAFORMA[i]);
+    }
+  }
+}
+
+export function crea_piattaformacadente (s, x_piattaformacadente, y_piattaformacadente) {
+      piattaformacadente = [];
+      caduta_attivata = [];
+      tempo_attivazione = [];
+      caduta_iniziata = [];
+      posizione_inizialex = [];
+      posizione_inizialey = [];
+      tempo_ricomparsa = [];
+
+  for (let i = 0; i < x_piattaformacadente.length; i++) {
+    let d = PP.assets.image.add (s, img_piattaformacadente,
+      x_piattaformacadente[i], y_piattaformacadente[i], 0.5, 0.5);
+    PP.physics.add(s, d, PP.physics.type.DYNAMIC);
+    PP.physics.set_allow_gravity(d, false);
+    PP.physics.set_immovable(d, true);
+
+    piattaformacadente.push(d);
+    caduta_attivata.push(false);
+    tempo_attivazione.push (0); 
+    caduta_iniziata.push (false);
+
+    posizione_inizialex.push (x_piattaformacadente[i]);
+    posizione_inizialey.push (y_piattaformacadente[i]);
+    tempo_ricomparsa.push (0);
+
+    PP.physics.add_collider_f(s, morte, d, caduta)
+  }
+}
+
+export function caduta (s, morte, piattaforma) { 
+    for (let i = 0; i < piattaformacadente.length; i++) {
+        if (piattaforma === piattaformacadente[i] && caduta_attivata[i] === false) {
+            let morte_sotto = morte.geometry.y + A_MORTE / 2;
+            let piattaforma_sopra = piattaforma.geometry.y - A_PIATTAFORMA / 2;
+            if (morte_sotto >= piattaforma_sopra - TOLLERANZA_CONTATTO &&
+                morte_sotto <= piattaforma_sopra + TOLLERANZA_CONTATTO &&
+                PP.physics.get_velocity_y (morte) >= 0) {
+                    caduta_attivata [i] = true;
+                    tempo_attivazione[i] = PP.timers.get_time (s);
+                }
+        }
+    }
+}
+
+export function muovi_piattaformacadente(s) {
+    let tempo_attuale = PP.timers.get_time(s);
+    for (let i = 0; i < piattaformacadente.length; i++) {
+        let d = piattaformacadente[i];
+        if (caduta_attivata[i] === true &&
+            caduta_iniziata[i] === false) {
+            if (tempo_attuale - tempo_attivazione[i] >= TEMPO_CADUTA) {
+                PP.physics.set_immovable(d, false);
+                PP.physics.set_allow_gravity(d, true);
+                caduta_iniziata[i] = true;
+                tempo_ricomparsa[i] = tempo_attuale;
+            }
+        } if (caduta_iniziata[i] === true &&
+            tempo_attuale - tempo_ricomparsa[i] >= TEMPO_RICOMPARSA) {
+            PP.physics.set_allow_gravity(d, false);
+            PP.physics.set_velocity_y(d, 0);
+            d.geometry.x = posizione_inizialex[i];
+            d.geometry.y = posizione_inizialey[i];
+            PP.physics.set_immovable(d, true);
+            caduta_attivata[i] = false;
+            caduta_iniziata[i] = false;
+            tempo_attivazione[i] = 0;
+            tempo_ricomparsa[i] = 0;
+        }
+    }
+}
+
+export function crea_piano(s, x_piano, y_piano) {
+    piano = [];
+    for (let i = 0; i < x_piano.length; i++) {
+        let k = PP.shapes.rectangle_add(s, x_piano[i], y_piano[i], L_PIANO, A_PIANO, BLU, 1);
+        piano.push(k);
+    }
+    for (let i = 0; i < piano.length; i++) {
+        PP.physics.add(s, piano[i], PP.physics.type.STATIC);
+        PP.physics.add_collider(s, morte, piano[i]);
+    }
+}
+
+export function crea_cassafissa(s, x_cassafissa, y_cassafissa) {
+    cassafissa = []
+    for (let i = 0; i < x_cassafissa.length; i++) {
+        let f = PP.assets.image.add(s, img_cassafissa, x_cassafissa[i], y_cassafissa[i], 0.5, 0.5)
+        cassafissa.push(f)
+    }
+    for (let i = 0; i < cassafissa.length; i++) {
+        PP.physics.add(s, cassafissa[i], PP.physics.type.STATIC);
+        PP.physics.add_collider(s, morte, cassafissa[0]);
+        PP.physics.add_collider(s, cassa[i], cassafissa[0]);
+    }
+}
+
+export function crea_cassa(s, x_cassa, y_cassa) {
+    cassa = [];
+    for (let i = 0; i < x_cassa.length; i++) {
+        let c = PP.assets.image.add(s, img_cassa, x_cassa[i], y_cassa[i], 0.5, 0.5);
+        cassa.push(c);
+    }
+    for (let i = 0; i < cassa.length; i++) {
+        PP.physics.add(s, cassa[i], PP.physics.type.DYNAMIC);
+        PP.physics.add_collider(s, morte, cassa[i]);
+
+    for (let j = 0; j < terreno.length; j++) {
+        PP.physics.add_collider(s, terreno[j], cassa[i]); }
+    }
+}
+
+export function carica_livello(s) {
+    img_cassa = PP.assets.image.load(s, "assets/images/cassa_colori.png");
+    img_piattaforma = PP.assets.image.load(s, "assets/images/piattaforma.png")
+}
+
+export function crea_camera(s) {
+    PP.physics.set_world_bounds(s, 0, Y_TERRENO - A_CANTIERE, L_LIVELLO, A_CANTIERE + A_TERRENO );
+    PP.camera.set_bounds(s, 0, Y_TERRENO - A_CANTIERE, L_LIVELLO, A_CANTIERE + A_TERRENO + SPAZIO_SOTTO);
+    PP.camera.start_follow(s, morte, 0, 100);
+    /*
+    PP.camera.set_deadzone(s, 0, 300);*/
+}
+
+export function crea_attrito (s, attrito) {
+    for ( let i = 0; i < terreno.length; i++) {PP.physics.add_collider_f(s, morte, terreno [i], attrito);}
+}
