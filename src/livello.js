@@ -14,6 +14,8 @@ const ESCURSIONEX = 200;
 const L_MORTE = 80;
 const A_MORTE = 137;
 
+const SCALA = 2;
+
 const L_PIUMA = 30;
 const L_PEDANA = 90;
 const A_PEDANA = 30;
@@ -42,6 +44,9 @@ const L_PIANO = 1200;
 
 const A_CASSA = 80;
 const L_CASSA = 80;
+
+const A_ACQUA = 35;
+const L_ACQUA = 25;
 
 
 const A_CASSAFISSA = 240;
@@ -76,6 +81,9 @@ export let piattaformacadente;
 export let piuma;
 export let pedana;
 export let luce;
+export let fogne;
+export let goccia;
+export let acqua;
 
 
 export let caduta_attivata;
@@ -95,8 +103,11 @@ export let img_pedanamobile;
 export let img_piattaformacadente;
 export let img_cantiere;
 export let img_luce;
-
+export let img_fogne;
+export let img_goccia;
+export let img_acqua;
 export let ss_morte;
+export let ss_acqua;
 
 
 export function crea_layer(s, img) {
@@ -388,9 +399,36 @@ export function crea_luce(s) {
     luce = PP.assets.image.add(s, img_luce, morte.geometry.x, morte.geometry.y, 0.5, 0.5);
 }
 
+export function crea_fogne (s) {
+    fogne = PP.assets.image.add(s, img_fogne, 200, 500, 0.5, 0.5);
+    
+    img_fogne.scale.width = SCALA;
+    img_fogne.scale.height = SCALA;
+}
+
 export function aggiorna_luce() {
     luce.geometry.x = morte.geometry.x;
     luce.geometry.y = morte.geometry.y;
+}
+
+export function crea_goccia(s, x_goccia, y_goccia) {
+    goccia = PP.assets.image.add(s, img_goccia, x_goccia[i], y_goccia[i], 0.5, 0.5);
+}
+
+export function muovi_goccia(s) {
+    for (let i = 0; i < goccia.length; i++) {
+        let g = goccia[i];
+        if (g.geometry.y > Y_TERRENO + A_GOCCIA) {
+            g.geometry.y = 0;
+        }
+    }
+}
+
+export function crea_acqua(s, x_acqua, y_acqua) {
+    acqua = PP.assets.sprite.add(s, ss_acqua, x_acqua, y_acqua, 0.5, 0.5);
+
+    PP.assets.sprite.animation_add(acqua, "movimento", 0, 7, 8, -1);
+    PP.assets.sprite.animation_play(acqua, "movimento");
 }
 
 export function carica_livello(s) {
@@ -398,6 +436,9 @@ export function carica_livello(s) {
     img_pedanamobile = PP.assets.image.load(s, "assets/images/Pedana_mobile2.png");
     img_cassafissa = PP.assets.image.load(s, "assets/images/cassafissa.png");
     img_luce = PP.assets.image.load(s, "assets/images/immagine_luce.png")
+    img_fogne = PP.assets.image.load(s, "assets/images/Outline_Fogne.png");
+    img_goccia = PP.assets.image.load(s, "assets/images/Goccia.png");
+    ss_acqua = PP.assets.sprite.load_spritesheet(s, "assets/images/Sprite_goccia.png", L_ACQUA, A_ACQUA);
 }
 
 export function crea_camera(s) {

@@ -3,10 +3,13 @@ import { Y_TERRENO, terreno, cassa, crea_terreno, crea_collisione_terreno, crea_
     crea_piattaforma, crea_muletto, crea_mulettoalto, crea_piano, crea_cassa, crea_cassafissa, crea_piattaformamobile, muovi_piattaforma,
     crea_piattaformamobilex, muovi_piattaformax, carica_livello, ferma_cassa, crea_pedana,
     crea_piattaformacadente, caduta, muovi_piattaformacadente, mulettoalto, crea_piuma,
-    crea_luce, aggiorna_luce} from "../livello.js";
+    crea_luce, aggiorna_luce, crea_fogne, crea_acqua,  } from "../livello.js";
 
 const X_CASSA = [2140, 4600];
 const Y_CASSA = [810, 55];
+
+const X_ACQUA = [1000, 2050, 2550, 3210, 3535, 4185, 4900];
+const Y_ACQUA = [900, 1100, 1150, 900, 1075, 1125, 875];
 
 const X_CASSAFISSA = [4960, 1140];
 const Y_CASSAFISSA = [-20, 55];
